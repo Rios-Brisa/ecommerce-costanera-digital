@@ -47,3 +47,26 @@ CREATE TABLE empleados (
     fecha_ingreso DATE NOT NULL,
     jefe_id INT REFERENCES empleados(id)
 );
+
+-- Bloque 2: productos y clientes (dependen de las tablas de catalogo)
+
+CREATE TABLE productos (
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    categoria_id INT NOT NULL REFERENCES categorias(id),
+    proveedor_id INT NOT NULL REFERENCES proveedores(id),
+    costo NUMERIC(12,2) NOT NULL CHECK (costo > 0),
+    precio_lista NUMERIC(12,2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    CONSTRAINT chk_precio_mayor_costo CHECK (precio_lista > costo)
+);
+
+CREATE TABLE clientes (
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('persona', 'empresa')),
+    email VARCHAR(120) NOT NULL UNIQUE,
+    provincia_id INT NOT NULL REFERENCES provincias(id),
+    ciudad VARCHAR(80) NOT NULL,
+    fecha_alta DATE NOT NULL
+);
