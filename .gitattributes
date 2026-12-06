@@ -1,0 +1,6 @@
+# para que Windows no deje finales de línea CRLF en los scripts (rompen en Linux)
+* text=auto
+*.sql text eol=lf
+*.sh  text eol=lf
+*.yml text eol=lf
+*.dump binary
