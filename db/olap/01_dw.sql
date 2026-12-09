@@ -105,3 +105,20 @@ FROM public.medios_pago;
 CREATE TABLE dw.dim_transportista AS
 SELECT id AS transportista_id, nombre AS transportista
 FROM public.transportistas;
+
+-- dim_fecha: cuando ocurre. 
+-- Genero todos los dias de 2025 y 2026 (no solo los que tuvieron pedidos),
+-- asi los dias o meses sin ventas tambien aparecen en los graficos.
+CREATE TABLE dw.dim_fecha AS
+SELECT f.fecha,
+       EXTRACT(YEAR FROM f.fecha)::int AS anio,
+       EXTRACT(QUARTER FROM f.fecha)::int AS trimestre,
+       EXTRACT(MONTH FROM f.fecha)::int AS mes,
+       (ARRAY['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
+              'septiembre', 'octubre', 'noviembre', 'diciembre'])[EXTRACT(MONTH FROM f.fecha)::int] AS nombre_mes,
+       TO_CHAR(f.fecha, 'YYYY-MM') AS anio_mes,
+       EXTRACT(DAY FROM f.fecha)::int AS dia,
+       EXTRACT(ISODOW FROM f.fecha)::int AS dia_semana,   -- 1 = lunes ... 7 = domingo
+       (ARRAY['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'])[EXTRACT(ISODOW FROM f.fecha)::int] AS nombre_dia,
+       EXTRACT(ISODOW FROM f.fecha) IN (6, 7) AS es_fin_de_semana
+FROM (SELECT DATE '2025-01-01' + g AS fecha FROM generate_series(0, 729) AS g) f;
