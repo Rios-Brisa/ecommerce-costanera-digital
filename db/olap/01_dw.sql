@@ -62,3 +62,31 @@ JOIN (SELECT pedido_id, SUM(cantidad) AS unidades, SUM(venta_neta) AS venta_neta
 -- Control: un registro por pedido (1500).
 SELECT (SELECT COUNT(*) FROM public.pedidos) AS total_pedidos,
        (SELECT COUNT(*) FROM dw.fact_pedidos) AS filas_fact_pedidos;
+
+-- =====================================================================
+-- Dimensiones (como separar los numeros)
+-- =====================================================================
+
+-- dim_cliente: quien compra y desde donde. 
+-- Junto clientes con provincias.
+CREATE TABLE dw.dim_cliente AS
+SELECT c.id AS cliente_id,
+       c.nombre AS cliente,
+       c.tipo,
+       c.ciudad,
+       pr.nombre AS provincia,
+       pr.zona,
+       c.fecha_alta
+FROM public.clientes c
+JOIN public.provincias pr ON pr.id = c.provincia_id;
+
+-- dim_producto: que se vende. 
+-- Junto productos con categorias y proveedores.
+CREATE TABLE dw.dim_producto AS
+SELECT p.id AS producto_id,
+       p.nombre AS producto,
+       ca.nombre AS categoria,
+       pv.nombre AS proveedor
+FROM public.productos p
+JOIN public.categorias ca ON ca.id = p.categoria_id
+JOIN public.proveedores pv ON pv.id = p.proveedor_id;
