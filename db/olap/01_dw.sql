@@ -90,3 +90,18 @@ SELECT p.id AS producto_id,
 FROM public.productos p
 JOIN public.categorias ca ON ca.id = p.categoria_id
 JOIN public.proveedores pv ON pv.id = p.proveedor_id;
+
+-- dim_canal: por donde se vende.
+CREATE TABLE dw.dim_canal AS
+SELECT id AS canal_id, nombre AS canal
+FROM public.canales_venta;
+
+-- dim_medio_pago: como se paga.
+CREATE TABLE dw.dim_medio_pago AS
+SELECT id AS medio_pago_id, nombre AS medio_pago, permite_cuotas
+FROM public.medios_pago;
+
+-- dim_transportista: como se envia.
+CREATE TABLE dw.dim_transportista AS
+SELECT id AS transportista_id, nombre AS transportista
+FROM public.transportistas;
