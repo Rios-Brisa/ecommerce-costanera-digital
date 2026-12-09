@@ -37,3 +37,28 @@ JOIN public.pedidos p ON p.id = d.pedido_id;
 -- Control: la cantidad de filas tiene que coincidir con el origen (3813).
 SELECT (SELECT COUNT(*) FROM public.detalle_pedidos) AS lineas_detalle,
        (SELECT COUNT(*) FROM dw.fact_ventas) AS lineas_fact_ventas;
+
+-- fact_pedidos: una fila por pedido.
+-- Guardo aca lo que es del pedido y no de la linea (costo de envio, cuotas, dias de entrega),
+-- para no sumar el envio una vez por cada producto del pedido.
+CREATE TABLE dw.fact_pedidos AS
+SELECT p.id AS pedido_id,
+       p.fecha_pedido AS fecha,
+       p.cliente_id,
+       p.canal_id,
+       p.medio_pago_id,
+       p.transportista_id,
+       p.estado,
+       p.cuotas,
+       p.costo_envio,
+       p.fecha_entrega - p.fecha_pedido AS dias_hasta_entrega,   -- vacio si el pedido todavia no se entrego
+       v.unidades,
+       v.venta_neta
+FROM public.pedidos p
+JOIN (SELECT pedido_id, SUM(cantidad) AS unidades, SUM(venta_neta) AS venta_neta
+      FROM dw.fact_ventas
+      GROUP BY pedido_id) v ON v.pedido_id = p.id;
+
+-- Control: un registro por pedido (1500).
+SELECT (SELECT COUNT(*) FROM public.pedidos) AS total_pedidos,
+       (SELECT COUNT(*) FROM dw.fact_pedidos) AS filas_fact_pedidos;
