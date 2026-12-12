@@ -116,4 +116,4 @@ Se considerará cumplido el MVP cuando se pueda demostrar el recorrido completo 
 
 **OLTP → exploración y análisis → modelo estrella OLAP → consultas analíticas → dashboard en Metabase → despliegue en AWS EC2.**
 
-Los controles deberán permitir comprobar que los datos del Data Warehouse mantienen consistencia con la base de origen. El dashboard deberá presentar información que permita analizar las ventas y los pedidos de Costanera Digital según las dimensiones definidas en el modelo.
+Los controles deberán permitir comprobar que los datos del Data Warehouse mantienen consistencia con la base de origen. El dashboard deberá presentar información que permita analizar las ventas y los pedidos de Costanera Digital según las dimensiones definidas en el modelo. Además, el dashboard deberá poder abrirse desde internet, en la IP pública de la instancia EC2, con un usuario de solo lectura, y la entrega deberá incluir el informe con el diagrama de la solución y los links y credenciales de acceso.
