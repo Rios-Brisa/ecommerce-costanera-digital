@@ -34,7 +34,7 @@ SELECT d.pedido_id,
 FROM public.detalle_pedidos d
 JOIN public.pedidos p ON p.id = d.pedido_id;
 
--- Control: la cantidad de filas tiene que coincidir con el origen (3813).
+-- Control: la cantidad de filas tiene que coincidir con el origen (3872).
 SELECT (SELECT COUNT(*) FROM public.detalle_pedidos) AS lineas_detalle,
        (SELECT COUNT(*) FROM dw.fact_ventas) AS lineas_fact_ventas;
 
