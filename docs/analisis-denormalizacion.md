@@ -4,6 +4,8 @@
 
 >**Referencias:** el diagrama entidad-relación (DER) de la base transaccional (OLTP) está en [`diagramas/der-oltp.png`](diagramas/der-oltp.png) y el del modelo estrella (OLAP) que resulta de este análisis, en [`diagramas/der-olap.png`](diagramas/der-olap.png).
 
+> 💡 **Nota:** este análisis se redactó antes de definir el alcance y las consultas del dashboard, y se conserva como registro del razonamiento que dio origen al modelo estrella. El estado final del proyecto está en [`alcance-mvp.md`](alcance-mvp.md) (qué incluye el MVP) y en [`maquetado.md`](maquetado.md) (las 4 solapas del dashboard, sus filtros y sus reglas de cálculo). Las consultas finales del dashboard están en [`../metabase/questions/`](../metabase/questions/).
+
 > ![DER de la base transaccional (OLTP) de Costanera Digital](diagramas/der-oltp.png "DER de la base transaccional (OLTP)")
 
 ---
@@ -301,5 +303,7 @@ Cada forma de cortar los números en las preguntas anteriores se convierte en un
 ### Modelo resultante
 
 El modelo estrella resultante en el esquema `dw` se organiza alrededor de dos tablas de hechos (`fact_ventas` y `fact_pedidos`) y seis dimensiones (`dim_producto`, `dim_cliente`, `dim_fecha`, `dim_canal`, `dim_medio_pago` y `dim_transportista`), sin incluir `dim_empleado` por no ser prioritaria para el análisis del e-commerce.
+
+> 💡 **Nota:** al armar el dashboard se agregó a `dw` la vista `vw_dim_fecha_filtro`, que expone las mismas columnas que `dim_fecha`, con el año como texto para que Metabase no lo muestre con separador de miles ("2,025") en el filtro. Es la que usan las consultas para unir por fecha. No cambia las tablas de hechos ni las dimensiones de este análisis. Las decisiones sobre cancelados y sobre el nivel de detalle de cada hecho se mantienen en el dashboard final; los detalles están en [`maquetado.md`](maquetado.md).
   
 > ![Modelo estrella (OLAP) de Costanera Digital](diagramas/der-olap.png "Modelo estrella (OLAP)")
