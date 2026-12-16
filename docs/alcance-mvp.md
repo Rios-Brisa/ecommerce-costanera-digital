@@ -2,7 +2,7 @@
 
 > **Objetivo:** construir una solución de análisis de datos a partir de la base transaccional de Costanera Digital. El proyecto parte de un modelo OLTP en PostgreSQL, analiza la información para definir un modelo estrella y prepara los datos para responder preguntas de negocio mediante consultas y un dashboard en Metabase.
 
-> **Referencias:** el análisis previo a la desnormalización está documentado en [`analisis-denormalizacion.md`](analisis-denormalizacion.md). Los diagramas entidad-relación de los modelos OLTP y OLAP están en [`diagramas/der-oltp.png`](diagramas/der-oltp.png) y [`diagramas/der-olap.png`](diagramas/der-olap.png).
+> **Referencias:** el análisis previo a la desnormalización está documentado en [`analisis-denormalizacion.md`](analisis-denormalizacion.md). Los diagramas entidad-relación de los modelos OLTP y OLAP están en [`diagramas/der-oltp.png`](diagramas/der-oltp.png) y [`diagramas/der-olap.png`](diagramas/der-olap.png). El detalle de las tarjetas, los filtros y las reglas de cálculo del dashboard está en [`maquetado.md`](maquetado.md) y sus consultas, en [`../metabase/questions/`](../metabase/questions/).
 
 ---
 
@@ -46,6 +46,7 @@ Un punto importante es que el costo de envío corresponde al pedido completo y n
 - Crear `fact_ventas`, con una fila por línea de pedido.
 - Crear `fact_pedidos`, con una fila por pedido.
 - Crear las dimensiones `dim_cliente`, `dim_producto`, `dim_fecha`, `dim_canal`, `dim_medio_pago` y `dim_transportista`.
+- Crear la vista `vw_dim_fecha_filtro`, con las mismas columnas que `dim_fecha` y el año como texto, para que los filtros de Metabase no lo muestren con separador de miles ("2,025"). El modelo físico (`dim_fecha`) queda intacto.
 - Calcular las métricas de venta neta, costo total y margen en la tabla de hechos correspondiente.
 - Ejecutar controles para comparar cantidades y totales entre la base OLTP y el Data Warehouse.
 
@@ -59,16 +60,25 @@ Se utilizan dos tablas de hechos porque no todos los datos tienen el mismo nivel
 - Crear visualizaciones para comparar ventas, márgenes y comportamiento de los pedidos.
 - Organizar los indicadores en un dashboard interactivo.
 
-El dashboard está previsto con 5 pestañas, 15 consultas y filtros por año, categoría, zona y canal. Todas las consultas usarán la misma fórmula de venta neta y consultarán solamente el schema `dw`, nunca la base transaccional. La disposición final de los gráficos se ajustará según los resultados que se obtengan al probar las consultas en Metabase.
+El dashboard tiene 4 solapas (Resumen Ejecutivo, Logística y NEA, Productos y Categorías, y Operaciones y Pagos), 30 tarjetas con consulta (29 escritas en SQL y una tabla dinámica armada con el editor visual de Metabase) y filtros por año, canal de venta, categoría y zona. Todas las consultas usan la misma fórmula de venta neta y consultan solamente el schema `dw`, nunca la base transaccional. Las consultas están en `metabase/questions/`, un archivo por solapa.
+
+Algunas reglas de cálculo quedan explícitas en el dashboard y en [`maquetado.md`](maquetado.md):
+
+- Las ventas, los pedidos y la logística no cuentan los pedidos cancelados. Las ventas canceladas y la tasa de entrega sí los consideran, porque necesitan todos los estados.
+- Los datos del pedido (costo de envío, cuotas y días de entrega) se consultan en `fact_pedidos`. Al filtrar por categoría se consideran los pedidos que incluyen al menos un producto de esa categoría, y cada pedido se cuenta una sola vez.
+- El filtro de zona no se aplica en la solapa de logística, y cada tarjeta que ya agrupa por un campo no se conecta al filtro de ese mismo campo.
 
 ### 2.5. Entorno de ejecución y despliegue
 
 - Utilizar Docker Compose para definir los servicios de PostgreSQL, pgAdmin y Metabase.
 - Mantener los scripts SQL del proyecto organizados en el repositorio.
-- Preparar una instancia AWS EC2 para el despliegue final.
+- Guardar en el repositorio las consultas finales del dashboard. La disposición de las tarjetas queda en la base de aplicación de Metabase, en la instancia.
+- Crear una instancia AWS EC2 y trabajar directamente sobre ella.
 - Instalar las herramientas necesarias en la instancia, entre ellas Git y Docker.
-- Clonar el repositorio y levantar los servicios mediante Docker Compose.
-- Verificar el acceso a los servicios y al dashboard.
+- Clonar el repositorio en la instancia y levantar los servicios mediante Docker Compose.
+- Ejecutar los scripts SQL del repositorio para crear y poblar la base transaccional y el Data Warehouse.
+- Conectar Metabase, que corre en la instancia, a la base analítica y armar allí las consultas y las cuatro solapas del dashboard.
+- Guardar en el repositorio las consultas finales y verificar el acceso a los servicios y al dashboard.
 
 ## 3. Qué queda fuera del alcance
 
@@ -89,11 +99,11 @@ Al finalizar el MVP se espera contar con:
 3. Consultas de exploración y un análisis de las necesidades de negocio.
 4. Un Data Warehouse en el schema `dw`, organizado mediante un modelo estrella.
 5. Controles para verificar la consistencia entre los datos de origen y los datos analíticos.
-6. Consultas SQL para responder preguntas de negocio.
-7. Un dashboard interactivo en Metabase, con filtros.
+6. Consultas SQL para responder preguntas de negocio, en `metabase/questions/`.
+7. Un dashboard interactivo en Metabase, con 4 solapas y filtros por año, canal, categoría y zona.
 8. Una configuración Docker Compose para ejecutar los servicios.
 9. El despliegue y la verificación de la solución en AWS EC2.
-10. El código y la documentación organizados en un repositorio GitHub.
+10. El código y la documentación organizados en un repositorio GitHub, con un README que explica cómo levantar el proyecto.
 11. Un informe final con la descripción de la base, los criterios de desnormalización y de armado del dashboard, las herramientas usadas, un diagrama de la solución y los links y credenciales del dashboard.
 
 ## 5. Tecnologías utilizadas
