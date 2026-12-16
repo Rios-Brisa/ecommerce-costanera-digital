@@ -141,12 +141,11 @@ flowchart LR
 │   ├── oltp/                   # 01_schema, 02_seed_catalogos, 03_datos_transaccionales
 │   └── olap/                   # 01_dw (modelo estrella y vista) y 02_checks (controles)
 ├── metabase/questions/         # consultas del dashboard, un archivo por solapa
-├── docs/
-│   ├── alcance-mvp.md          # qué incluye el proyecto
-│   ├── analisis-denormalizacion.md # exploración OLTP y criterios del DW
-│   ├── maquetado.md            # tarjetas, filtros y reglas del dashboard
-│   └── diagramas/              # DER del OLTP y del modelo estrella
-└── scripts/
+└── docs/
+    ├── alcance-mvp.md          # qué incluye el proyecto
+    ├── analisis-denormalizacion.md # exploración OLTP y criterios del DW
+    ├── maquetado.md            # tarjetas, filtros y reglas del dashboard
+    └── diagramas/              # DER del OLTP y del modelo estrella
 ```
 
 ## Cómo levantarlo
