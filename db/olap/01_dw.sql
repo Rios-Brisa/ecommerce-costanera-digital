@@ -1,7 +1,7 @@
 -- Costanera Digital: base analitica (modelo estrella) en el schema dw.
 -- Se arma desde la base transaccional (schema public) con CREATE TABLE ... AS SELECT,
 -- segun el analisis previo (docs/analisis-denormalizacion.md).
--- Orden: tablas de hechos, dimensiones y calendario.
+-- Orden: tablas de hechos, dimensiones, calendario y vista para Metabase.
 -- Sin claves primarias ni foraneas: la base analitica solo se consulta y los JOIN
 -- funcionan igual uniendo las columnas por valor.
 -- Se puede volver a correr: borra el schema dw y lo crea de nuevo.
@@ -122,3 +122,24 @@ SELECT f.fecha,
        (ARRAY['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'])[EXTRACT(ISODOW FROM f.fecha)::int] AS nombre_dia,
        EXTRACT(ISODOW FROM f.fecha) IN (6, 7) AS es_fin_de_semana
 FROM (SELECT DATE '2025-01-01' + g AS fecha FROM generate_series(0, 729) AS g) f;
+
+-- =====================================================================
+-- Vista para Metabase (capa de consumo)
+-- =====================================================================
+
+-- vw_dim_fecha_filtro: igual a dim_fecha, pero con el anio como texto.
+-- Metabase muestra el anio numerico con separador de miles ("2,025") en los filtros;
+-- como texto se ve "2025". El modelo fisico (dim_fecha) queda intacto.
+-- Las consultas del dashboard unen por fecha contra esta vista y el filtro Año usa su campo anio.
+CREATE OR REPLACE VIEW dw.vw_dim_fecha_filtro AS
+SELECT fecha,
+       anio::character varying(4) AS anio,
+       trimestre,
+       mes,
+       nombre_mes,
+       anio_mes,
+       dia,
+       dia_semana,
+       nombre_dia,
+       es_fin_de_semana
+FROM dw.dim_fecha;
